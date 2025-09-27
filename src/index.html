@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Playing Cards API</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f9; display:flex; justify-content:center; align-items:center; height:100vh; }
+    .container { background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); width:600px; text-align:center; }
+    button { padding:10px 15px; margin:5px; border:none; border-radius:5px; background:#007bff; color:white; cursor:pointer; }
+    button:hover { background:#0056b3; }
+    input { padding:8px; margin:5px; border:1px solid #ccc; border-radius:5px; }
+    #output { margin-top:20px; text-align:left; white-space:pre-wrap; background:#f9f9f9; padding:10px; border-radius:5px; max-height:250px; overflow:auto; font-family:monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Playing Cards API</h1>
+    <button onclick="getAllCards()">GET /cards</button><br>
+    <input type="number" id="cardId" placeholder="Card ID">
+    <button onclick="getCard()">GET /cards/:id</button>
+    <button onclick="deleteCard()">DELETE /cards/:id</button><br>
+    <input type="text" id="suit" placeholder="Suit">
+    <input type="text" id="value" placeholder="Value">
+    <button onclick="addCard()">POST /cards</button>
+    <div id="output">Response will appear here...</div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000/cards";
+
+    async function getAllCards() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function getCard() {
+      const id = document.getElementById("cardId").value;
+      if (!id) return alert("Enter card ID!");
+      const res = await fetch(`${API_URL}/${id}`);
+      const data = await res.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function addCard() {
+      const suit = document.getElementById("suit").value;
+      const value = document.getElementById("value").value;
+      if (!suit || !value) return alert("Enter suit and value!");
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ suit, value })
+      });
+      const data = await res.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function deleteCard() {
+      const id = document.getElementById("cardId").value;
+      if (!id) return alert("Enter card ID!");
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
